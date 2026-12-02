@@ -1,0 +1,280 @@
+
+> Give me the CLI command to do the four task
+  List them for me and also guide me how to run them
+
+  Searched for 2 patterns, read 4 files (ctrl+o to expand)
+
+● Let me check that the CLI actually runs before I hand you the commands.
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● I ran the tool against the sample notes in tests/fixtures/ and ingest, list
+  and followup --dry-run all work. I didn't run done, because it would change
+  the stored data. The four tasks are the four subcommands in src/cli/index.js.
+
+  One-time setup
+
+  From the project folder in PowerShell:
+
+  cd "c:\Users\Coditas-Admin\Documents\AI Session Test"
+  npm install          # skip if node_modules already exists (needs Node 20+)
+  npm link             # optional: lets you type "actiontrack" instead of "node
+  bin/actiontrack.js"
+
+  The examples below use node bin/actiontrack.js. If you ran npm link, you can
+  type actiontrack in its place.
+
+  Global options go before the command name:
+  - --home <dir> is where the data is stored. The default is ~\.actiontrack.
+  - --people <file> is a JSON file of names and emails. The default is
+    <home>\people.json. Ingest and followup use it to match owners to people.
+
+  The 4 commands
+
+  1. ingest <folder>: read meeting notes and store their action items
+
+  node bin/actiontrack.js --people tests/fixtures/people.json ingest
+  tests/fixtures/notes
+  It prints how many files it read, how many items it added, how many duplicates
+  it merged, and which files it skipped and why. Running it again is safe and
+  won't create duplicates. Add --json for JSON output.
+
+  2. list: show your action items
+
+  node bin/actiontrack.js list
+  node bin/actiontrack.js list --status overdue          # open | done | overdue
+  node bin/actiontrack.js list --owner "Priya Shah"      # full name, first
+  name, email, or unassigned
+  node bin/actiontrack.js list --due-before 2026-12-05
+  node bin/actiontrack.js list --owner "Arjun Mehta" --status open   # filters
+  can be combined
+
+  3. done <id>: mark an item as done
+
+  Copy an ID from the list output. You can use the full ID or its first 4 or
+  more characters:
+  node bin/actiontrack.js done 7a7042aa
+  An item marked done stays done, even if you ingest the notes again.
+
+  4. followup <owner>: draft a follow-up email
+
+  Start with a dry run. It prints the email and doesn't contact Gmail:
+  node bin/actiontrack.js --people tests/fixtures/people.json followup "Priya
+  Shah" --dry-run
+  To create a real Gmail draft, remove --dry-run. You need to set these first:
+  $env:GMAIL_MCP_URL   = "<your Gmail MCP server URL>"
+  $env:GMAIL_MCP_TOKEN = "<token>"
+  node bin/actiontrack.js --people tests/fixtures/people.json followup "Priya
+  Shah"
+  It only creates a draft and never sends anything. You review and send it
+  yourself in Gmail. Use --to <email> to address the draft to someone else.
+
+  Things to know
+
+  - Use full names when a first name is shared. followup Priya fails because the
+    sample data has both Priya Shah and Priya Rao. The error lists both, so
+    pick one and use the full name or email.
+  - Use a separate data folder for testing. Add --home .\demo-data to every
+    command so your real data in ~\.actiontrack isn't touched.
+  - Help: node bin/actiontrack.js --help or node bin/actiontrack.js <command>
+    --help
+  - Tests: npm test
+
+  There's also a fifth command, serve (or npm start), which starts a local web
+  API on port 4321. It isn't one of the four tasks.
+
+> the command actiontracker ingest<notes>
+
+● That command won't work as you typed it. There are three problems:
+
+  1. The name is actiontrack, not actiontracker.
+  2. You need a space between ingest and the folder.
+  3. <notes> is a placeholder. Replace it with the path to your notes folder and
+     leave out the < >. PowerShell treats < as a special character, so typing
+     it causes an error.
+
+  Correct command
+
+  Option A: without any setup. Run this from the project folder:
+  cd "c:\Users\Coditas-Admin\Documents\AI Session Test"
+  node bin/actiontrack.js ingest tests/fixtures/notes
+
+  Option B: to type just actiontrack. Run npm link once first:
+  cd "c:\Users\Coditas-Admin\Documents\AI Session Test"
+  npm link
+  actiontrack ingest tests/fixtures/notes
+
+  Using your own notes folder
+
+  Replace the path with your folder. Put it in quotes if it contains spaces:
+  actiontrack ingest "C:\Users\Coditas-Admin\Documents\MeetingNotes"
+
+  If you also want owners matched to names and emails, add the people file
+  before ingest:
+  actiontrack --people tests/fixtures/people.json ingest tests/fixtures/notes
+
+  If it worked, the output starts with Ingested 5 files from .... After that,
+  run actiontrack list to see the items.
+
+> /init
+
+  Searched for 1 pattern, read 10 files (ctrl+o to expand)
+
+● Quick check that tests and lint actually run, so the commands I document are
+  real.
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+● Write(CLAUDE.md)
+  ⎿  Wrote 55 lines to CLAUDE.md
+      1 # CLAUDE.md
+      2
+      3 This file provides guidance to Claude Code (claude.ai/code) when
+        working with code in this repository.
+      4
+      5 ## Project
+      6
+      7 `actiontrack` is a Node.js (>=20, ES modules, plain JavaScript) t
+        ool. It reads Markdown meeting notes, tracks the action items in
+        them, and creates Gmail **drafts** to follow up with owners. It n
+     … +49 lines (~5 KB) (ctrl+o to expand)
+
+● I created CLAUDE.md. It covers:
+
+  - Commands: install, test (all tests, one file, or tests matching a name),
+    coverage, lint, format, and running the CLI against the sample notes with a
+    throwaway data folder. It also notes ACTIONTRACK_TODAY, which fixes "today"
+    so overdue checks are predictable.
+  - Architecture: the CLI and the HTTP API both call the same core services, and
+    each step of the ingest pipeline is listed.
+  - Rules that span several files: item IDs that don't change between ingests,
+    items marked done are never reopened, overdue is worked out when items are
+    listed rather than stored, saves to the data file are locked and can't be
+    half-written, the Gmail code can only create drafts, error types map to exit
+    codes and HTTP statuses, the order config is read in, and the safety checks
+    on the API.
+  - Note format, plus pointers to the specs: that includes the agreed defaults
+    D1–D6 in the T0.1 spec.
+
+  I ran both checks first:
+  - Tests: npm test passes, 138 of 138.
+  - Lint: npm run lint fails with 3 errors and 1 warning. One of them is a
+    no-irregular-whitespace error on line 88 of some file. I haven't fixed them;
+    say if you'd like me to.
+
+  There's no README or Cursor, Copilot, Codex or Gemini config in the repo, so
+  there was nothing from those to bring in.
+
+> <ide_opened_file>The user opened the file c:\Users\Coditas-Admin\Documents\AI
+  Session Test\CLAUDE.md in the IDE. This may or may not be related to the
+  current task.</ide_opened_file>
+
+> Develop Claude Skills to ensure we run the workflow smoothly
+
+● Skill(anthropic-skills:skill-creator)
+  ⎿  Loaded skill
+
+● Answered Claude's questions:
+  ⎿  · Which actiontrack workflows should get a Claude skill? (Pick all that
+     apply.) → Run the tool (Recommended)
+     · Should I also test the skills with sample prompts (runs each one with and
+     without the skill and opens a review page), or just write them? → Just
+     write them (Recommended)
+
+● I'll write one skill: actiontrack-run. Let me check the follow-up and item
+  rules so the skill matches what the code actually does.
+
+  Read 3 files (ctrl+o to expand)
+
+● Write(.claude\skills\actiontrack-run\SKILL.md)
+  ⎿  Wrote 89 lines to .claude\skills\actiontrack-run\SKILL.md
+      1 ---
+      2 name: actiontrack-run
+      3 description: Operate the actiontrack CLI in this repo — ingest a
+        folder of Markdown meeting notes, list/filter action items (by ow
+        ner, open/done/overdue, due date), mark items done, and create Gm
+        ail follow-up DRAFTS for an owner. Use this whenever the user wan
+        ts to process meeting notes, see who owes what, check overdue ite
+        ms, close out an action item, or chase someone up by email — even
+         if they don't say "actiontrack" (e.g. "what's overdue?", "load t
+        hese notes", "mark the quote item done", "draft a reminder to Pri
+     … +87 lines (~6 KB) (ctrl+o to expand)
+
+● I'll quickly check the done behaviour the skill describes, using the throwaway
+  data folder from earlier rather than your real data.
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+  ⎿  1 skill available
+
+● I created the actiontrack-run skill in
+  .claude/skills/actiontrack-run/SKILL.md, and Claude Code has already picked it
+  up. As agreed, I wrote it without formal test runs. I did check the done
+  command against a throwaway data folder: a 4-character ID prefix works,
+  running it twice just says the item is already done, and a 2-character ID
+  gives an error.
+
+  The skill walks Claude through ingest → list → done → followup. Its main
+  rules:
+
+  - Real data vs. trying things out: for demos or the sample notes it uses a
+    throwaway --home folder, so your real items in ~/.actiontrack aren't
+    changed. It also keeps the same --people file for the whole session, so item
+    IDs don't change between runs.
+  - Ingest: after a run it points out skipped files (and how to fix them),
+    unclear owners, items with no owner, and due dates it couldn't read.
+  - Done: there's no undo, so it confirms which item it's marking before running
+    the command.
+  - Follow-up:
+    - It always does a dry run first and creates the real Gmail draft only after
+      you say yes.
+    - If a first name matches two people (like the two Priyas), it asks you
+      which one rather than guessing.
+    - It never tries to send email.
+    - It asks you to set the Gmail token in your own shell rather than writing
+      it to a file.
+  - Errors: it explains what each exit code means and won't delete or hand-edit
+    store.json if the store is corrupt.
+  - PowerShell: it never puts < > around arguments, which was the problem with
+    your earlier ingest<notes> command.
+
+  How to use it: just ask in plain words, such as "load the notes in
+  tests/fixtures/notes", "what's overdue?", "mark the quote item done" or "draft
+  a reminder to Priya Shah". The skill loads on its own, or you can call it
+  directly with /actiontrack-run.
+
+  The .claude/ folder isn't committed yet. Once it is, everyone who clones the
+  repo gets the skill.
+
+> export my conversation.txt
+
+● I can't save this conversation from my side, but Claude Code has a built-in
+  command that does it. Type this in the chat box:
+
+  /export conversation.txt
+
+  That saves the full conversation to conversation.txt in your project folder
+  (c:\Users\Coditas-Admin\Documents\AI Session Test). If you type just /export
+  with no file name, it asks whether to copy the conversation to your clipboard
+  or save it to a file.
+
+  If /export doesn't work in the VS Code panel, open a terminal in the project
+  folder, run claude --continue to resume this session, and type /export
+  conversation.txt there.
+
+> <ide_opened_file>The user opened the file c:\Users\Coditas-Admin\Documents\AI
+  Session Test\conversation\2026-12-02-172820-pastedcontent-id62a6.txt in the
+  IDE. This may or may not be related to the current task.</ide_opened_file>
+
+> add this /export conversationin thr conversation folder
+
+● I can't run /export myself, because only you can type slash commands. To save
+  the export into your conversation folder, type this in the chat box:
+
+  /export conversation/conversation.txt
+
+  The folder already exists, so the file will be saved as
+  conversation/conversation.txt.
+
+  There's already a file in that folder,
+  2026-12-02-172820-pastedcontent-id62a6.txt. If that's an earlier export you'd
+  like to rename to conversation.txt instead, tell me and I'll rename it.

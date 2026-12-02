@@ -1,0 +1,2 @@
+Not a meeting note; .txt files are ignored.
+- [ ] Book the venue

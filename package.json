@@ -1,0 +1,39 @@
+{
+  "name": "actiontrack",
+  "version": "0.1.0",
+  "description": "Track action items from Markdown meeting notes and draft follow-up emails (drafts only, never sends).",
+  "type": "module",
+  "bin": {
+    "actiontrack": "bin/actiontrack.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "node --test \"tests/**/*.test.js\"",
+    "test:coverage": "node --test --experimental-test-coverage \"tests/**/*.test.js\"",
+    "start": "node bin/actiontrack.js serve"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "chrono-node": "^2.10.3",
+    "cli-table3": "^0.6.5",
+    "commander": "^12.1.0",
+    "express": "^5.3.0",
+    "gray-matter": "^4.0.3",
+    "picocolors": "^1.1.1",
+    "proper-lockfile": "^4.1.2",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^15.15.0",
+    "prettier": "^3.10.1",
+    "supertest": "^7.3.2"
+  }
+}
